@@ -1,0 +1,92 @@
+# Deployment : garde en permanence N copies (replicas) du Pod applicatif.
+# Deployment -> ReplicaSet -> Pods. Si un Pod disparaît, le ReplicaSet en recrée un.
+# Les 2 Pods montent le MÊME volume NFS : ils servent la même page.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: webapp
+  namespace: projet
+  labels:
+    app: webapp
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: webapp
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: webapp
+    spec:
+      # Écrit la page d'accueil sur le volume NFS, seulement si elle n'existe pas :
+      # elle survit donc à la suppression des Pods (preuve de la persistance).
+      initContainers:
+        - name: init-page
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              if [ ! -f /data/index.html ]; then
+                cat > /data/index.html <<HTML
+              <!doctype html>
+              <html lang="fr"><head><meta charset="utf-8"><title>Projet Kubernetes ESGI</title>
+              <style>body{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;display:grid;place-items:center;min-height:100vh;margin:0}
+              main{max-width:640px;padding:40px;border:1px solid #334155;border-radius:16px;background:#111827}
+              h1{margin:0 0 8px;font-size:28px}p{color:#94a3b8;line-height:1.6}b{color:#38bdf8}</style></head>
+              <body><main>
+              <h1>Projet Kubernetes ESGI</h1>
+              <p>Page servie par le Pod <b><!--# echo var="hostname" --></b></p>
+              <p>Fichier stocké sur le serveur NFS <b>192.168.56.9:/nfsha/exports/webapp</b>,
+              écrit une seule fois par le Pod <b>$(hostname)</b> le $(date '+%d/%m/%Y à %H:%M:%S').</p>
+              <p>Chemin : client → HAProxy (hap01:80) → Ingress nginx (NodePort 31080) → Service webapp → Pod → PVC → PV → NFS</p>
+              </main></body></html>
+              HTML
+                echo "page créée"
+              else
+                echo "page déjà présente sur le NFS"
+              fi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      containers:
+        - name: web
+          image: nginx:1.27-alpine
+          ports:
+            - name: http
+              containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 20m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          volumeMounts:
+            - name: data
+              mountPath: /usr/share/nginx/html
+            - name: nginx-conf
+              mountPath: /etc/nginx/conf.d
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: webapp-data
+        - name: nginx-conf
+          configMap:
+            name: webapp-nginx

@@ -1,0 +1,7 @@
+# Namespace : isole toutes les ressources du projet (droits, quotas, nettoyage).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: projet
+  labels:
+    projet: esgi-k8s

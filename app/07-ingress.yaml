@@ -1,0 +1,21 @@
+# Ingress : publie l'application en HTTP sous un nom d'hôte.
+# L'ingress-controller nginx (NodePort 31080 sur les workers) lit cette règle ;
+# HAProxy (hap01:80) envoie le trafic vers ce NodePort.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: webapp
+  namespace: projet
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: webapp.esgi.net
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: webapp
+                port:
+                  name: http

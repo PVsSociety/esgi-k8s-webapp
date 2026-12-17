@@ -1,0 +1,25 @@
+# ConfigMap : configuration de nginx, séparée de l'image.
+# ssi on : la page peut afficher le nom du Pod qui répond ($hostname).
+# X-Served-By : le même nom dans un en-tête HTTP (curl -I).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: webapp-nginx
+  namespace: projet
+data:
+  default.conf: |
+    server {
+      listen 80;
+      server_name _;
+      root /usr/share/nginx/html;
+      index index.html;
+      ssi on;
+      add_header X-Served-By $hostname always;
+      location / {
+        try_files $uri $uri/ =404;
+      }
+      location /healthz {
+        access_log off;
+        return 200 "ok\n";
+      }
+    }

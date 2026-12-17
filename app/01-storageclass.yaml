@@ -1,0 +1,11 @@
+# StorageClass : décrit la classe de stockage NFS du lab.
+# Pas de provisionneur dynamique ici : les PersistentVolume sont créés à l'avance
+# (provisionnement « statique »), d'où kubernetes.io/no-provisioner.
+# Ressource de niveau cluster (pas de namespace).
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: nfs-static
+provisioner: kubernetes.io/no-provisioner
+reclaimPolicy: Retain
+volumeBindingMode: Immediate

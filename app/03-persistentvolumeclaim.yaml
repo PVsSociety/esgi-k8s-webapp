@@ -1,0 +1,18 @@
+# PersistentVolumeClaim : la « demande » de stockage faite par l'application.
+# Kubernetes la lie (Bound) au PV qui correspond : même classe, même mode
+# d'accès, capacité suffisante, et ici le label app=webapp.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: webapp-data
+  namespace: projet
+spec:
+  storageClassName: nfs-static
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 1Gi
+  selector:
+    matchLabels:
+      app: webapp
