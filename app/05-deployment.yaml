@@ -42,7 +42,7 @@ spec:
               <body><main>
               <h1>Projet Kubernetes ESGI</h1>
               <p>Page servie par le Pod <b><!--# echo var="hostname" --></b></p>
-              <p>Fichier stocké sur le serveur NFS <b>192.168.56.9:/nfsha/exports/webapp</b>,
+              <p>Fichier stocké sur le serveur NFS <b>192.168.56.9:/srv/kubernetes</b>,
               écrit une seule fois par le Pod <b>$(hostname)</b> le $(date '+%d/%m/%Y à %H:%M:%S').</p>
               <p>Chemin : client → HAProxy (hap01:80) → Ingress nginx (NodePort 31080) → Service webapp → Pod → PVC → PV → NFS</p>
               </main></body></html>

@@ -1,5 +1,6 @@
 # PersistentVolume : représente un vrai espace de stockage, ici un dossier
-# exporté par le serveur NFS nfsha (192.168.56.9).
+# exporté par le serveur NFS nfsha (192.168.56.9) : /srv/kubernetes, comme demandé
+# à l'étape 8 du sujet (playbooks/prepare_webapp_volume.yml).
 # ReadWriteMany : plusieurs Pods, sur plusieurs nœuds, peuvent écrire en même temps
 # (possible grâce à NFS ; un disque local ne le permettrait pas).
 # Retain : si le PVC est supprimé, les données restent sur le serveur NFS.
@@ -18,4 +19,4 @@ spec:
   storageClassName: nfs-static
   nfs:
     server: 192.168.56.9
-    path: /nfsha/exports/webapp
+    path: /srv/kubernetes

@@ -8,7 +8,7 @@ Ce dépôt est la **source de vérité** suivie par ArgoCD (GitOps) : toute modi
 |---|---|---|
 | `app/00-namespace.yaml` | Namespace `projet` | Isoler les ressources du projet |
 | `app/01-storageclass.yaml` | StorageClass `nfs-static` | Décrire la classe de stockage NFS |
-| `app/02-persistentvolume.yaml` | PersistentVolume `webapp-pv` | Le dossier NFS `192.168.56.9:/nfsha/exports/webapp` |
+| `app/02-persistentvolume.yaml` | PersistentVolume `webapp-pv` | Le dossier NFS `192.168.56.9:/srv/kubernetes` |
 | `app/03-persistentvolumeclaim.yaml` | PersistentVolumeClaim `webapp-data` | La demande de stockage de l'application |
 | `app/04-configmap.yaml` | ConfigMap `webapp-nginx` | Configuration nginx |
 | `app/05-deployment.yaml` | Deployment `webapp` | 2 Pods nginx qui partagent le volume NFS |
